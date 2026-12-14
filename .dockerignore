@@ -1,0 +1,35 @@
+# Git & CI Metadata
+.git/
+.github/
+.gitignore
+.dockerignore
+
+# Secrets & Local Environment
+.env
+.env.*
+.venv/
+venv/
+
+# Python & Test Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+
+# Runtime State & Local Artifacts
+data/
+reports/
+watched_web/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Documentation & IDE Settings
+README.md
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
