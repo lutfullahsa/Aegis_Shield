@@ -5,7 +5,6 @@ from sqlalchemy.orm import sessionmaker
 from alerts.telegram_notifier import reset_alert_cooldowns
 from backend.config import get_settings
 from backend.database import Base, get_db
-from backend.main import app
 from waf_shield.honeypot import clear_banned_ip_cache
 from waf_shield.rate_limiter import rate_limiter
 
@@ -22,8 +21,10 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("ADMIN_API_KEY", "test-secret-admin-key")
     monkeypatch.setenv("DEMO_MODE", "true")
     monkeypatch.setenv("TELEGRAM_ENABLED", "false")
-
     get_settings.cache_clear()
+
+    from backend.main import app
+
     reset_alert_cooldowns()
     clear_banned_ip_cache()
     rate_limiter.reset()

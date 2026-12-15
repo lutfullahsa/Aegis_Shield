@@ -9,6 +9,8 @@ import httpx
 from backend.config import get_settings
 from backend.security import validate_public_target_url
 from scanner.scoring import ScanFinding, ScanSummary, calculate_security_score
+import certifi
+import ssl
 
 SECURITY_HEADERS: dict[str, tuple[str, str, str, str, str]] = {
     "strict-transport-security": (
@@ -81,10 +83,11 @@ async def _safe_get(
 
 def _check_ssl_certificate(hostname: str, port: int = 443) -> tuple[int | None, list[ScanFinding]]:
     findings: list[ScanFinding] = []
-    ctx = ssl.create_default_context()
+    ssl_context = ssl.create_default_context(cafile=certifi.where())
     try:
-        with socket.create_connection((hostname, port), timeout=5.0) as sock:
-            with ctx.wrap_socket(sock, server_hostname=hostname) as ssock:
+        context = ssl.create_default_context(cafile=certifi.where())
+        with socket.create_connection((hostname, port), timeout=6.0) as sock:
+            with context.wrap_socket(sock, server_hostname=hostname) as ssock:
                 cert = ssock.getpeercert()
                 protocol = ssock.version() or ""
                 if protocol in {"TLSv1", "TLSv1.1"}:
@@ -418,7 +421,12 @@ async def run_vulnerability_scan(target_url: str, authorized: bool = True) -> Sc
         dns_findings = await asyncio.to_thread(_check_dns_email_security, hostname)
         findings.extend(dns_findings)
 
-    async with httpx.AsyncClient(timeout=settings.SCAN_TIMEOUT_SECONDS, verify=True) as client:
+    async with httpx.AsyncClient(
+    timeout=10.0,
+    follow_redirects=True,
+    verify=certifi.where(),
+    headers={"User-Agent": "AegisShield-Security-Scanner/1.0"},
+    ) as client:
         main_resp = await _safe_get(client, validated_url)
         findings.extend(_inspect_headers_cookies_cors(main_resp.headers, main_resp.text))
         findings.extend(await _probe_sensitive_paths(client, str(main_resp.url)))

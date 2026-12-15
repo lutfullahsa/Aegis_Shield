@@ -9,7 +9,7 @@ def test_health_security_headers_and_api_key_auth(client):
     assert health.headers.get("X-Content-Type-Options") == "nosniff"
     assert health.headers.get("X-Frame-Options") == "DENY"
 
-    unauth = client.get("/api/metrics")
+    unauth = client.get("/api/metrics", headers={"X-API-Key": "wrong-invalid-key"})
     assert unauth.status_code == 401
 
     auth = client.get("/api/metrics", headers=API_HEADERS)

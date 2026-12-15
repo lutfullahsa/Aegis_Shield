@@ -122,7 +122,10 @@ with tab1:
             label = f"#{rep['id']} | {rep['target_url']} — {rep['security_score']}/100 ({rep['risk_grade']})"
             with st.expander(label):
                 if rep["findings"]:
-                    st.dataframe(_safe_dataframe(rep["findings"]), use_container_width=True)
+                    df_rep = _safe_dataframe(rep["findings"])
+                    lang_suffix = "_tr" if lang == "tr" else "_en"
+                    cols = [c for c in ["code", "severity", "category", f"title{lang_suffix}", f"description{lang_suffix}", f"remediation{lang_suffix}"] if c in df_rep.columns]
+                    st.dataframe(df_rep[cols] if cols else df_rep, use_container_width=True)
                 if st.button(get_text(lang, "prepare_pdf"), key=f"prep_pdf_{rep['id']}_{lang}"):
                     pdf_res = api_request(
                         "GET", f"/api/scanner/reports/{rep['id']}/pdf", params={"lang": lang}
