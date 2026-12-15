@@ -1,17 +1,21 @@
 # 🛡️ AegisShield Security Suite
 
-[![CI](https://github.com)](https://github.com)
+[![CI](https://github.com)](https://github.com/lutfullahsa/Aegis_Shield)
 ![Python 3.12](https://shields.io)
 ![FastAPI](https://shields.io)
 ![Streamlit](https://shields.io)
 
-**AegisShield Security Suite** is a commercial-grade web security auditing, active Micro-WAF reverse proxy, and file integrity monitoring (FIM) platform built for security consultants, agencies, and SaaS teams.
-
-> 🎬 **Product Walkthrough (60–90s Loom Demo):** `[Insert Loom Video Link Here — Live Audit, PDF Generation & Active WAF Blocking Demo]`
+🌐 **Language / Dil:** [English](#english-documentation) | [Türkçe](#türkçe-dokümantasyon)
 
 ---
 
-## Key Capabilities
+## English Documentation
+
+**AegisShield Security Suite** is a commercial-grade web security auditing, active Micro-WAF reverse proxy, and file integrity monitoring (FIM) platform built for security consultants, agencies, and SaaS teams.
+
+> 🎬 **Product Walkthrough (English Loom Demo):** [Watch 75s Live Audit, PDF Report & Micro-WAF Demo](https://www.loom.com/share/6c61427e38fd4c36b655f7d7063ad07e)
+
+### Key Capabilities
 
 1. **Asynchronous Web Vulnerability Scanner & Bilingual PDF Reporting (`scanner/`):**
    - Evaluates HTTPS/TLS validity, SSL expiration, security headers (CSP, HSTS, X-Frame-Options), cookie flags, and exposed sensitive endpoints with Anti-SSRF protection.
@@ -26,9 +30,7 @@
 5. **Enterprise SOC Control Center (`dashboard/`):**
    - Clean, light-themed Streamlit dashboard defaulting to **English** with one-click switching to **Turkish** (single-language mode) and CSV formula injection protection.
 
----
-
-## System Architecture
+### System Architecture
 
 ```mermaid
 flowchart LR
@@ -44,60 +46,65 @@ flowchart LR
     Scanner --> BanDB
     FIM --> BanDB
 ```
----
 
-## Quick Start (Local Development)
-
-1. **Clone and create a virtual environment:**
-   ```bash
-   git clone https://github.com
-   cd AegisShield-Security-Suite
-   python -m venv .venv
-   # Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-
-2. **Configure environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
-   Set a strong random `ADMIN_API_KEY` and configure `DEMO_MODE=false` before production deployment.
-
-3. **Start the FastAPI Backend & Micro-WAF (Terminal 1):**
-   ```bash
-   uvicorn backend.main:app --reload --port 8000
-   ```
-
-4. **Start the Streamlit SOC Dashboard (Terminal 2):**
-   ```bash
-   streamlit run dashboard/app.py --server.port 8501
-   ```
-   - **SOC Dashboard:** `http://127.0.0.1:8501`
-   - **Interactive API Docs (Swagger):** `http://127.0.0`
-
----
-
-## Quick Start (Hardened Docker Compose)
+### Quick Start (Local & Docker)
 
 ```bash
+git clone https://github.com
+cd Aegis_Shield
+python -m venv .venv
+# Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
 cp .env.example .env
-docker compose up --build -d
-```
 
+# Terminal 1 (Backend & Micro-WAF): python -m uvicorn backend.main:app --reload --port 8000
+# Terminal 2 (SOC Dashboard):     python -m streamlit run dashboard/app.py --server.port 8501
+# Or Docker Compose:              docker compose up --build -d
+# Automated Pytest Suite:         python -m pytest -v
+```
 ---
 
-## Running Automated Tests
+## Türkçe Dokümantasyon
+
+**AegisShield Security Suite**; siber güvenlik danışmanları, yazılım ajansları ve SaaS ekipleri için geliştirilmiş ticari düzeyde bir web zafiyet denetimi, aktif Micro-WAF ters vekil (reverse proxy) ve dosya bütünlüğü izleme (FIM) platformudur.
+
+> 🎬 **Ürün Tanıtım Videosu (Türkçe Loom Demo):** [75 Saniyelik Canlı Denetim, PDF Rapor & Micro-WAF Videosunu İzle](https://www.loom.com/share/e999ccec220a42e2b74a3cf2071246c8)
+
+### Temel Özellikler
+
+1. **Asenkron Web Zafiyet Tarayıcısı ve Çift Dilli PDF Raporlama (`scanner/`):**
+   - Anti-SSRF koruması altında HTTPS/TLS geçerliliğini, SSL sertifika bitiş süresini, güvenlik başlıklarını (CSP, HSTS, X-Frame-Options), çerez güvenliğini ve açık dizinleri denetler.
+   - **0–100 Güvenlik Skoru** (`A`–`F` risk derecesi) hesaplar ve yönetici özetli PDF denetim raporlarını **İngilizce** veya **Türkçe** olarak dışa aktarır.
+2. **Aktif Micro-WAF Reverse Proxy ve Honeypot Otomatik IP Yasaklama (`waf_shield/`):**
+   - Gelen `/shield/*` trafiğini (1 MB DoS gövde korumasıyla) Unicode NFKC normalizasyonundan geçirerek SQLi, NoSQLi, XSS, SSTI, Log4Shell/JNDI, XXE, Path Traversal, CMDi ve SSRF imzalarına karşı denetler.
+   - Kayan pencereli hız sınırlaması (rate limiting) uygular ve tuzak uç noktaları (`/.env`, `/wp-login.php`, `/.git/config`) tarayan saldırganların IP adreslerini otomatik yasaklar.
+3. **Dosya Bütünlüğü (FIM) ve Webshell Zararlı Kod Ajanı (`fim_agent/`):**
+   - Web dizinlerinde SHA-256 kriptografik parmak izi takibi yapar; büyük dosyalarda Head+Tail taraması dahil PHP, Python, Node.js ve PowerShell arka kapı imzalarını yakalar.
+4. **Gerçek Zamanlı Telegram SOC Uyarı Sistemi (`alerts/`):**
+   - Kritik saldırı tespitlerinde soğuma süresi (cooldown) korumalı uyarıları doğrudan Telegram SOC kanallarına iletir.
+5. **Kurumsal SOC Kontrol Merkezi (`dashboard/`):**
+   - Açık temalı, varsayılan olarak **İngilizce** açılan ve sol menüden tek tıkla **Türkçe** diline geçebilen (iki dili aynı anda göstermeyen), CSV formül enjeksiyonu korumalı Streamlit arayüzü sunar.
+
+### Hızlı Kurulum (Yerel Geliştirme ve Docker)
 
 ```bash
-pytest -v
+git clone https://github.com
+cd Aegis_Shield
+python -m venv .venv
+# Windows: .venv\Scripts\activate | Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+
+# Terminal 1 (Backend & Micro-WAF): python -m uvicorn backend.main:app --reload --port 8000
+# Terminal 2 (SOC Kontrol Paneli): python -m streamlit run dashboard/app.py --server.port 8501
+# Docker Compose ile Başlatma:    docker compose up --build -d
+# Otomatik Pytest Test Paketi:    python -m pytest -v
 ```
 
----
+### Yasal ve Etik Kullanım Uyarısı
 
-## Legal & Ethical Usage Disclaimer
+Bu platform yalnızca **sahibi olduğunuz veya test etmek için açık yazılı yetkiniz bulunan varlıklar üzerinde yetkili güvenlik değerlendirmeleri, savunma amaçlı izleme ve eğitim testleri** için tasarlanmıştır. Üçüncü taraf sistemlere izinsiz tarama yapılması kesinlikle yasaktır.
 
-This platform is designed strictly for **authorized security assessments, defensive monitoring, and educational testing** on assets you own or have explicit written permission to evaluate. Unauthorized scanning or active probing of third-party infrastructure is strictly prohibited.
+### Commit Standardı
 
-## Commit Convention
-
-This repository follows [Conventional Commits](https://conventionalcommits.org) (`feat:`, `fix:`, `security:`, `test:`, `docs:`, `chore:`).
+Bu depo [Conventional Commits](https://conventionalcommits.org) (`feat:`, `fix:`, `security:`, `test:`, `docs:`, `chore:`) standardını takip eder.
